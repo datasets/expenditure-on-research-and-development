@@ -99,11 +99,11 @@
     }
   ],
   "collection": "economic-data",
-  "description": "China's spending on research and development grew about sevenfold between 2003 and 2015, to about $400 billion, close to America's $500 billion. R&D spending by source of funds and type of research for about 120 countries from 1996 to 2015, from the UNESCO Institute for Statistics.",
+  "description": "China's spending on research and development grew about seven and a half times between 2003 and 2015, to about $400 billion, close to America's $500 billion. R&D spending by source of funds and type of research for about 120 countries from 1996 to 2015, from the UNESCO Institute for Statistics.",
   "views": [
     {
       "name": "china-vs-us",
-      "title": "China's R&D spending grew sevenfold in 12 years, closing in on America's",
+      "title": "China's R&D spending grew seven-and-a-half-fold in 12 years, closing in on America's",
       "description": "Gross domestic spending on research and development, all sources of funds, in billions of dollars at purchasing power parity (adjusted for price differences between countries).",
       "resources": [
         "expenditure"
