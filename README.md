@@ -1,6 +1,6 @@
 <a className="gh-badge" href="https://datahub.io/core/expenditure-on-research-and-development"><img src="https://badgen.net/badge/icon/View%20on%20datahub.io/orange?icon=https://datahub.io/datahub-cube-badge-icon.svg&label&scale=1.25" alt="badge" /></a>
 
-Expenditure on Research and Development(R&D) by countries with indicators such as source of funds, type of R%&D activity, fields of R&D(medical and health sciences) since 1996.
+China's spending on research and development grew about sevenfold between 2003 and 2015, to about $400 billion, close to America's $500 billion. R&D spending by source of funds and type of research for about 120 countries from 1996 to 2015, from the UNESCO Institute for Statistics. Spending figures are in thousands of dollars at purchasing power parity.
 
 ## Data
 

@@ -1,5 +1,5 @@
 {
-  "title": "Expenditure on Research and Development(R&D)",
+  "title": "Research and Development Spending by Country",
   "name": "expenditure-on-research-and-development",
   "sources": [
     {
@@ -98,5 +98,153 @@
       }
     }
   ],
-  "collection": "economic-data"
+  "collection": "economic-data",
+  "description": "China's spending on research and development grew about sevenfold between 2003 and 2015, to about $400 billion, close to America's $500 billion. R&D spending by source of funds and type of research for about 120 countries from 1996 to 2015, from the UNESCO Institute for Statistics.",
+  "views": [
+    {
+      "name": "china-vs-us",
+      "title": "China's R&D spending grew sevenfold in 12 years, closing in on America's",
+      "description": "Gross domestic spending on research and development, all sources of funds, in billions of dollars at purchasing power parity (adjusted for price differences between countries).",
+      "resources": [
+        "expenditure"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "filter": {
+              "field": "Country",
+              "oneOf": [
+                "China",
+                "United States of America"
+              ]
+            }
+          },
+          {
+            "calculate": "datum.Country == 'China' ? 'China' : 'United States'",
+            "as": "country"
+          },
+          {
+            "calculate": "((isValid(datum['Business enterprise']) && datum['Business enterprise'] !== '' ? toNumber(datum['Business enterprise']) : 0) + (isValid(datum['Government']) && datum['Government'] !== '' ? toNumber(datum['Government']) : 0) + (isValid(datum['Higher Education']) && datum['Higher Education'] !== '' ? toNumber(datum['Higher Education']) : 0) + (isValid(datum['Private non-profit']) && datum['Private non-profit'] !== '' ? toNumber(datum['Private non-profit']) : 0) + (isValid(datum['Rest of the world']) && datum['Rest of the world'] !== '' ? toNumber(datum['Rest of the world']) : 0) + (isValid(datum['Not specified source']) && datum['Not specified source'] !== '' ? toNumber(datum['Not specified source']) : 0)) / 1e6",
+            "as": "billions"
+          },
+          {
+            "filter": "datum.billions > 0"
+          },
+          {
+            "calculate": "toNumber(datum.TIME)",
+            "as": "year"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line"
+            },
+            "encoding": {
+              "x": {
+                "field": "year",
+                "type": "quantitative",
+                "axis": {
+                  "title": null,
+                  "format": "d",
+                  "tickCount": 8,
+                  "grid": false
+                },
+                "scale": {
+                  "zero": false
+                }
+              },
+              "y": {
+                "field": "billions",
+                "type": "quantitative",
+                "scale": {
+                  "zero": true
+                },
+                "axis": {
+                  "title": "R&D spending (billion PPP dollars)"
+                }
+              },
+              "color": {
+                "field": "country",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "China",
+                    "United States"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": null
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "year",
+                  "type": "quantitative",
+                  "format": "d",
+                  "title": "Year"
+                },
+                {
+                  "field": "billions",
+                  "type": "quantitative",
+                  "format": ",.0f",
+                  "title": "Billion PPP dollars"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.year == 2015"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dy": -12
+            },
+            "encoding": {
+              "x": {
+                "field": "year",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "billions",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "country"
+              },
+              "color": {
+                "field": "country",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "China",
+                    "United States"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": null
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
 }
