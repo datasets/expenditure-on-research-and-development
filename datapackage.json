@@ -3,23 +3,105 @@
   "name": "expenditure-on-research-and-development",
   "sources": [
     {
-      "title": "UNESCO institute for statistics",
+      "title": "UNESCO Institute for Statistics, data browser and API (November 2026 release)",
       "path": "https://databrowser.uis.unesco.org/"
     }
   ],
   "licenses": [
     {
-      "name": "odc-pddl",
-      "title": "Open Data Commons Public Domain Dedication and Licence (PDDL)",
-      "path": "http://opendatacommons.org/licenses/pddl/"
+      "name": "CC-BY-SA-4.0",
+      "title": "Creative Commons Attribution-ShareAlike 4.0, as UNESCO's Institute for Statistics licenses its work",
+      "path": "https://creativecommons.org/licenses/by-sa/4.0/"
     }
   ],
   "resources": [
     {
+      "name": "rd-spending",
+      "path": "data/rd-spending.csv",
+      "title": "Research and development spending by country and source of money, 1996 to 2025",
+      "description": "One row per country and year. Empty means UNESCO has no figure, or calls the amount nil or negligible.",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Three-letter country code (ISO 3166)."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country name as UNESCO writes it."
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year of the spending."
+          },
+          {
+            "name": "total",
+            "type": "integer",
+            "description": "All spending on research and development in the country, public and private, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "percent_of_gdp",
+            "type": "number",
+            "description": "The same spending as a percentage of the country's GDP."
+          },
+          {
+            "name": "from_business",
+            "type": "integer",
+            "description": "Part paid for by companies, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "from_government",
+            "type": "integer",
+            "description": "Part paid for by government, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "from_higher_education",
+            "type": "integer",
+            "description": "Part paid for by universities from their own funds, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "from_private_non_profit",
+            "type": "integer",
+            "description": "Part paid for by charities and foundations, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "from_abroad",
+            "type": "integer",
+            "description": "Part paid for from other countries, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "from_unspecified",
+            "type": "integer",
+            "description": "Part whose payer the country did not say, in thousand dollars at purchasing power parity, prices of the year."
+          },
+          {
+            "name": "break_in_series",
+            "type": "string",
+            "description": "yes where UNESCO marks the total as not fully comparable with the year before."
+          },
+          {
+            "name": "estimate",
+            "type": "string",
+            "description": "yes where UNESCO marks the total as an estimate."
+          }
+        ],
+        "primaryKey": [
+          "country_code",
+          "year"
+        ]
+      }
+    },
+    {
       "path": "data/expenditure.csv",
       "profile": "tabular-data-resource",
       "encoding": "utf-8",
-      "name": "expenditure",
+      "name": "expenditure-2017-copy",
       "format": "csv",
       "mediatype": "text/csv",
       "schema": {
@@ -95,18 +177,20 @@
             "description": "GERD - Medical and health sciences (in '000 current PPP$)"
           }
         ]
-      }
+      },
+      "title": "Older copy: spending by type of research, 1996 to 2016",
+      "description": "A copy made in November 2017, before UNESCO revised many figures. Kept because it splits spending into basic research, applied research and development, which UNESCO's data service no longer offers."
     }
   ],
   "collection": "economic-data",
-  "description": "China's spending on research and development grew about seven and a half times between 2003 and 2015, to about $400 billion, close to America's $500 billion, once dollars are adjusted for lower prices in China (purchasing power parity). R&D spending by source of funds and type of research for about 120 countries from 1996 to 2015, from the UNESCO Institute for Statistics; a 2017 snapshot.",
+  "description": "China spent more on research and development than the United States for the first time in 2024: $1.03 trillion against $1.01 trillion, once dollars are adjusted for lower prices in China. Spending in 156 countries since 1996, in total, as a share of the economy and by who paid, from the UNESCO Institute for Statistics.",
   "views": [
     {
       "name": "china-vs-us",
-      "title": "China's R&D spending grew seven-and-a-half-fold in 12 years, closing in on America's by 2015",
-      "description": "Gross domestic spending on research and development, all sources of funds, in billions of dollars at purchasing power parity (adjusted for price differences between countries).",
+      "title": "China passed America in research spending in 2024",
+      "description": "Spending on research and development, public and private, in billions of dollars adjusted for price differences between countries, in the prices of each year. The American figure for 2024 is an estimate.",
       "resources": [
-        "expenditure"
+        "rd-spending"
       ],
       "specType": "vega-lite",
       "spec": {
@@ -114,137 +198,239 @@
         "height": 340,
         "transform": [
           {
-            "filter": {
-              "field": "Country",
-              "oneOf": [
-                "China",
-                "United States of America"
-              ]
-            }
+            "filter": "datum.country_code == 'CHN' || datum.country_code == 'USA' || datum.country_code == 'JPN' || datum.country_code == 'DEU'"
           },
           {
-            "calculate": "datum.Country == 'China' ? 'China' : 'United States'",
-            "as": "country"
+            "filter": "datum.total !== '' && datum.total !== null"
           },
           {
-            "calculate": "((isValid(datum['Business enterprise']) && datum['Business enterprise'] !== '' ? toNumber(datum['Business enterprise']) : 0) + (isValid(datum['Government']) && datum['Government'] !== '' ? toNumber(datum['Government']) : 0) + (isValid(datum['Higher Education']) && datum['Higher Education'] !== '' ? toNumber(datum['Higher Education']) : 0) + (isValid(datum['Private non-profit']) && datum['Private non-profit'] !== '' ? toNumber(datum['Private non-profit']) : 0) + (isValid(datum['Rest of the world']) && datum['Rest of the world'] !== '' ? toNumber(datum['Rest of the world']) : 0) + (isValid(datum['Not specified source']) && datum['Not specified source'] !== '' ? toNumber(datum['Not specified source']) : 0)) / 1e6",
+            "calculate": "toNumber(datum.total)/1e6",
             "as": "billions"
           },
           {
-            "filter": "datum.billions > 0"
+            "calculate": "toNumber(datum.year)",
+            "as": "y"
           },
           {
-            "calculate": "toNumber(datum.TIME)",
-            "as": "year"
+            "calculate": "{CHN:'China',USA:'United States',JPN:'Japan',DEU:'Germany'}[datum.country_code]",
+            "as": "name"
           }
         ],
         "layer": [
           {
             "mark": {
-              "type": "line"
+              "type": "line",
+              "strokeWidth": 2.5
             },
             "encoding": {
               "x": {
-                "field": "year",
+                "field": "y",
                 "type": "quantitative",
                 "axis": {
                   "title": null,
                   "format": "d",
-                  "tickCount": 8,
-                  "grid": false
+                  "grid": false,
+                  "tickCount": 8
                 },
                 "scale": {
-                  "zero": false
+                  "domainMin": 1996,
+                  "domainMax": 2030,
+                  "nice": false
                 }
               },
               "y": {
                 "field": "billions",
                 "type": "quantitative",
-                "scale": {
-                  "zero": true
-                },
                 "axis": {
-                  "title": "R&D spending (billion PPP dollars)"
+                  "title": "Billion dollars, adjusted for prices",
+                  "format": "$,d"
                 }
               },
               "color": {
-                "field": "country",
+                "field": "name",
                 "type": "nominal",
+                "legend": null,
                 "scale": {
                   "domain": [
                     "China",
-                    "United States"
+                    "United States",
+                    "Japan",
+                    "Germany"
                   ],
                   "range": [
+                    "#E4572E",
                     "#111827",
-                    "#8b929d"
+                    "#9CA3AF",
+                    "#9CA3AF"
                   ]
-                },
-                "legend": null
-              },
-              "tooltip": [
-                {
-                  "field": "country",
-                  "type": "nominal",
-                  "title": "Country"
-                },
-                {
-                  "field": "year",
-                  "type": "quantitative",
-                  "format": "d",
-                  "title": "Year"
-                },
-                {
-                  "field": "billions",
-                  "type": "quantitative",
-                  "format": ",.0f",
-                  "title": "Billion PPP dollars"
                 }
-              ]
+              }
             }
           },
           {
             "transform": [
               {
-                "filter": "datum.year == 2015"
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "y",
+                    "as": "last"
+                  }
+                ],
+                "groupby": [
+                  "name"
+                ]
+              },
+              {
+                "filter": "datum.y == datum.last"
+              },
+              {
+                "calculate": "datum.name + (datum.billions >= 1000 ? ' $' + format(datum.billions/1000,'.2f') + 'tn' : ' $' + format(datum.billions,'.0f') + 'bn')",
+                "as": "label"
+              },
+              {
+                "calculate": "datum.billions + (datum.name == 'China' ? 25 : datum.name == 'United States' ? -45 : datum.name == 'Japan' ? 15 : -15)",
+                "as": "ly"
               }
             ],
             "mark": {
               "type": "text",
-              "align": "right",
-              "dy": -12
+              "align": "left",
+              "dx": 6,
+              "fontSize": 12,
+              "fontWeight": "bold"
             },
             "encoding": {
               "x": {
-                "field": "year",
+                "field": "y",
                 "type": "quantitative"
               },
               "y": {
-                "field": "billions",
+                "field": "ly",
                 "type": "quantitative"
               },
               "text": {
-                "field": "country"
+                "field": "label"
               },
               "color": {
-                "field": "country",
+                "field": "name",
                 "type": "nominal",
-                "scale": {
-                  "domain": [
-                    "China",
-                    "United States"
-                  ],
-                  "range": [
-                    "#111827",
-                    "#8b929d"
-                  ]
-                },
                 "legend": null
               }
             }
           }
         ]
       }
+    },
+    {
+      "name": "share-of-gdp",
+      "title": "Israel spends nearly 7% of its economy on research, twice America's share",
+      "description": "Research and development spending as a percentage of GDP in 2024, for the 15 countries with the highest share among the 73 with a figure.",
+      "resources": [
+        "rd-spending"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "transform": [
+          {
+            "filter": "datum.year == 2024 && datum.percent_of_gdp !== '' && datum.percent_of_gdp !== null"
+          },
+          {
+            "calculate": "toNumber(datum.percent_of_gdp)",
+            "as": "pct"
+          },
+          {
+            "calculate": "{USA:'United States',KOR:'South Korea',GBR:'United Kingdom',CZE:'Czechia',NLD:'Netherlands'}[datum.country_code] || datum.country",
+            "as": "name"
+          },
+          {
+            "window": [
+              {
+                "op": "rank",
+                "as": "rank"
+              }
+            ],
+            "sort": [
+              {
+                "field": "pct",
+                "order": "descending"
+              }
+            ]
+          },
+          {
+            "filter": "datum.rank <= 15"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "y": {
+                "field": "name",
+                "type": "nominal",
+                "sort": {
+                  "field": "pct",
+                  "op": "max",
+                  "order": "descending"
+                },
+                "axis": {
+                  "title": null
+                }
+              },
+              "x": {
+                "field": "pct",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Percent of GDP",
+                  "grid": false
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.country_code == 'ISR' || datum.country_code == 'USA' || datum.country_code == 'CHN'",
+                  "value": "#111827"
+                },
+                "value": "#9CA3AF"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 4
+            },
+            "encoding": {
+              "y": {
+                "field": "name",
+                "type": "nominal",
+                "sort": {
+                  "field": "pct",
+                  "op": "max",
+                  "order": "descending"
+                }
+              },
+              "x": {
+                "field": "pct",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "pct",
+                "type": "quantitative",
+                "format": ".1f"
+              }
+            }
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-26"
+  }
 }
