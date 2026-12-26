@@ -2,7 +2,7 @@
 """Rebuild data/rd-spending.csv from the UNESCO Institute for Statistics API.
 
 Standard library only: python3 scripts/fetch_uis.py
-Fails, and leaves the file alone, if the source answers with much less than expected.
+Fails, and leaves the file alone, if any column comes back more than a tenth shorter than it is now.
 """
 import csv
 import json
@@ -37,18 +37,31 @@ def get(path):
             time.sleep(5 * (attempt + 1))
 
 
+def current_counts():
+    """How many figures each column of the present file holds."""
+    counts = dict.fromkeys(COLUMNS, 0)
+    if os.path.exists(OUT):
+        with open(OUT, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                for column in COLUMNS:
+                    counts[column] += row[column] != ""
+    return counts
+
+
 def main():
+    before = current_counts()
     names = {g["id"]: g["name"] for g in get("definitions/geounits") if g["type"] == "NATIONAL"}
     rows = {}
     for column, code in COLUMNS.items():
         records = get(f"data/indicators?indicator={code}&footnotes=true")["records"]
         records = [r for r in records if r["geoUnit"] in names]
-        if len(records) < 700:
-            raise SystemExit(f"{code}: only {len(records)} national records; file left alone")
+        # NIL is a true zero and stays 0; NA is a 0 that means "not applicable", so it is left empty.
+        found = sum(r["value"] is not None and r["magnitude"] != "NA" for r in records)
+        if found < max(700, 0.9 * before[column]):
+            raise SystemExit(f"{code}: only {found} national figures, {before[column]} now; file left alone")
         for r in records:
             row = rows.setdefault((r["geoUnit"], r["year"]), {})
-            # A nil or negligible amount comes with no value; leave the cell empty.
-            if r["value"] is not None:
+            if r["value"] is not None and r["magnitude"] != "NA":
                 row[column] = round(r["value"], 5 if column == "percent_of_gdp" else 0)
             if column == "total":
                 kinds = {f["subtype"] for f in r["footnotes"] or []}

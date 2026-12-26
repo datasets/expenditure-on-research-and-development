@@ -19,7 +19,7 @@
       "name": "rd-spending",
       "path": "data/rd-spending.csv",
       "title": "Research and development spending by country and source of money, 1996 to 2025",
-      "description": "One row per country and year. Empty means UNESCO has no figure, or calls the amount nil or negligible.",
+      "description": "One row per country and year. Empty means UNESCO has no figure or the item does not apply; 0 means UNESCO reports nil.",
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
@@ -43,7 +43,7 @@
           {
             "name": "total",
             "type": "integer",
-            "description": "All spending on research and development in the country, public and private, in thousand dollars at purchasing power parity, prices of the year."
+            "description": "Spending on research and development in the country, public and private, in thousand dollars at purchasing power parity, prices of the year."
           },
           {
             "name": "percent_of_gdp",
@@ -83,12 +83,12 @@
           {
             "name": "break_in_series",
             "type": "string",
-            "description": "yes where UNESCO marks the total as not fully comparable with the year before."
+            "description": "yes where UNESCO marks the total as not fully comparable with the previous year that has data. Empty where there is no total."
           },
           {
             "name": "estimate",
             "type": "string",
-            "description": "yes where UNESCO marks the total as an estimate."
+            "description": "yes where UNESCO marks the total as an estimate. Empty where there is no total."
           }
         ],
         "primaryKey": [
@@ -183,12 +183,12 @@
     }
   ],
   "collection": "economic-data",
-  "description": "China spent more on research and development than the United States for the first time in 2024: $1.03 trillion against $1.01 trillion, once dollars are adjusted for lower prices in China. Spending in 156 countries since 1996, in total, as a share of the economy and by who paid, from the UNESCO Institute for Statistics.",
+  "description": "China spent more on research and development than the United States for the first time in 2024: $1.03 trillion against $1.01 trillion, once dollars are adjusted for lower prices in China. At ordinary exchange rates America still spent about twice as much. Spending in 156 countries and territories since 1996, in total, as a share of the economy and by who paid, from the UNESCO Institute for Statistics.",
   "views": [
     {
       "name": "china-vs-us",
-      "title": "China passed America in research spending in 2024",
-      "description": "Spending on research and development, public and private, in billions of dollars adjusted for price differences between countries, in the prices of each year. The American figure for 2024 is an estimate.",
+      "title": "China passed America in research spending in 2024, adjusted for prices",
+      "description": "Spending on research and development, public and private, in billions of dollars adjusted for price differences between countries, in the prices of each year. At ordinary exchange rates America still spent about twice as much in 2024. The American figure for 2024 is an estimate.",
       "resources": [
         "rd-spending"
       ],
